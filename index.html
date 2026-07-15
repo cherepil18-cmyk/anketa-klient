@@ -1,0 +1,424 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>Анкета клиента — Илья | фитнес-тренер</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<style>
+  :root {
+    --bg: #0A0A0A;
+    --card: #141312;
+    --card2: #1a1815;
+    --line: #2a2620;
+    --gold: #C9A24B;
+    --gold-bright: #E3C877;
+    --gold-dim: #6B5E3A;
+    --paper: #EDE8DD;
+    --muted: #948d80;
+    --green: #6FA05A;
+    --req: #C97A4B;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+  html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+  html, body {
+    background: var(--bg); color: var(--paper);
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+  body { max-width: 520px; margin: 0 auto; padding: 20px 16px 44px; }
+
+  .head { text-align: center; padding: 8px 0 20px; }
+  .head .kicker { font-size: 11px; letter-spacing: .22em; text-transform: uppercase; color: var(--gold); font-weight: 800; }
+  .head h1 { font-size: 25px; font-weight: 800; margin-top: 8px; letter-spacing: -.01em; }
+  .head p { color: var(--muted); font-size: 14px; margin-top: 8px; line-height: 1.45; }
+  .progress { height: 4px; background: var(--line); border-radius: 4px; margin-top: 18px; overflow: hidden; }
+  .progress i { display: block; height: 100%; width: 0; background: linear-gradient(90deg, var(--gold-dim), var(--gold)); transition: width .3s; }
+
+  /* Разделы */
+  .section-title {
+    font-size: 12px; letter-spacing: .16em; text-transform: uppercase;
+    color: var(--gold); font-weight: 800; margin: 26px 4px 12px;
+    display: flex; align-items: center; gap: 10px;
+  }
+  .section-title::after { content: ""; flex: 1; height: 1px; background: var(--line); }
+
+  .q { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 16px; margin-bottom: 12px; }
+  .q .label { font-size: 15px; font-weight: 700; margin-bottom: 4px; display: flex; align-items: center; gap: 8px; line-height: 1.3; }
+  .q .req { color: var(--req); font-weight: 800; }
+  .q .hint { font-size: 12px; color: var(--muted); margin: 2px 0 12px 0; }
+
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; }
+  .chip {
+    font: inherit; font-size: 14px; font-weight: 600;
+    color: var(--paper); background: var(--card2);
+    border: 1.5px solid var(--line); border-radius: 11px;
+    padding: 11px 14px; cursor: pointer; transition: all .15s;
+    flex: 1 1 auto; text-align: center; min-width: fit-content;
+  }
+  .chip:hover { border-color: var(--gold-dim); }
+  .chip:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+  .chip.on { background: rgba(201,162,75,.16); border-color: var(--gold); color: var(--gold-bright); }
+  .chip.on::after { content: " ✓"; color: var(--gold); }
+
+  input[type=text], input[type=tel], input[type=number], textarea {
+    width: 100%; font: inherit; font-size: 15px; color: var(--paper);
+    background: var(--card2); border: 1.5px solid var(--line); border-radius: 11px;
+    padding: 12px 14px; resize: vertical;
+  }
+  input:focus, textarea:focus { outline: none; border-color: var(--gold); }
+  input::placeholder, textarea::placeholder { color: #5f5a51; }
+
+  /* сетка для парных полей (рост/вес, талия/бёдра) */
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .field { display: flex; flex-direction: column; gap: 6px; }
+  .field > span { font-size: 13px; font-weight: 700; color: var(--gold-bright); }
+
+  .meals { display: flex; flex-direction: column; gap: 10px; }
+  .meal { display: flex; flex-direction: column; gap: 6px; }
+  .meal > span { font-size: 13px; font-weight: 700; color: var(--gold-bright); }
+
+  .submit {
+    width: 100%; font: inherit; font-size: 17px; font-weight: 800;
+    color: #1a1509; background: var(--gold); border: none; border-radius: 14px;
+    padding: 16px; margin-top: 14px; cursor: pointer; transition: transform .1s, background .15s;
+    text-transform: uppercase; letter-spacing: .02em;
+  }
+  .submit:hover { background: var(--gold-bright); }
+  .submit:active { transform: scale(.98); }
+  .submit:disabled { background: #35312a; color: #6b665c; cursor: not-allowed; }
+
+  .note { text-align: center; font-size: 12px; color: var(--muted); margin-top: 16px; line-height: 1.5; }
+  .toast { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%) translateY(60px); background: var(--req); color: #1a0e08; font-weight: 700; padding: 13px 22px; border-radius: 12px; opacity: 0; transition: all .3s; z-index: 10; font-size: 15px; }
+  .toast.show { transform: translateX(-50%) translateY(0); opacity: 1; }
+
+  /* Экран благодарности */
+  .thanks { display: none; text-align: center; padding: 60px 10px; }
+  .thanks.show { display: block; }
+  .thanks .check { width: 76px; height: 76px; border-radius: 50%; background: rgba(111,160,90,.14); border: 2px solid var(--green); display: grid; place-items: center; margin: 0 auto 22px; font-size: 38px; color: var(--green); }
+  .thanks h2 { font-size: 24px; font-weight: 800; margin-bottom: 12px; }
+  .thanks p { color: var(--muted); font-size: 15px; line-height: 1.55; max-width: 360px; margin: 0 auto; }
+</style>
+</head>
+<body>
+
+<div id="app">
+  <div class="head">
+    <div class="kicker">@ilya.fitpro · Индивидуальное ведение</div>
+    <h1>Анкета клиента</h1>
+    <p>Заполни — и я подготовлю персональный план под твою цель, образ жизни и питание.</p>
+    <div class="progress"><i id="bar"></i></div>
+  </div>
+
+  <form id="form">
+
+    <!-- ═══════ КОНТАКТ ═══════ -->
+    <div class="section-title">Контакт</div>
+
+    <div class="q" data-key="Имя">
+      <div class="label"><span class="n">👤</span> Как тебя зовут? <span class="req">*</span></div>
+      <input type="text" name="name" placeholder="Имя" autocomplete="off">
+    </div>
+
+    <div class="q" data-key="Связь">
+      <div class="label"><span class="n">✉️</span> Как с тобой связаться? <span class="req">*</span></div>
+      <div class="hint">Telegram (@ник) или телефон — сюда пришлю разбор</div>
+      <input type="text" name="contact" placeholder="@nick или +7…" autocomplete="off">
+    </div>
+
+    <!-- ═══════ ПАРАМЕТРЫ ═══════ -->
+    <div class="section-title">Параметры</div>
+
+    <div class="q" data-key="Пол">
+      <div class="label">Пол</div>
+      <div class="chips" data-single>
+        <button type="button" class="chip">Мужской</button>
+        <button type="button" class="chip">Женский</button>
+      </div>
+    </div>
+
+    <div class="q" data-key="Возраст">
+      <div class="label">Возраст</div>
+      <input type="number" name="age" placeholder="полных лет" autocomplete="off" inputmode="numeric">
+    </div>
+
+    <div class="q" data-key="Рост и вес">
+      <div class="label">Рост и вес</div>
+      <div class="grid2">
+        <label class="field"><span>Рост, см</span><input type="number" name="height" placeholder="напр. 175" inputmode="numeric"></label>
+        <label class="field"><span>Вес, кг</span><input type="number" name="weight" placeholder="напр. 74" inputmode="decimal"></label>
+      </div>
+    </div>
+
+    <div class="q" data-key="Замеры">
+      <div class="label">Замеры, см <span style="color:var(--muted);font-weight:600;font-size:13px">(если знаешь)</span></div>
+      <div class="hint">важно для точного плана и отслеживания прогресса — меряй сантиметром натощак утром</div>
+      <div class="grid2">
+        <label class="field"><span>Талия (узкое место)</span><input type="number" name="waist" placeholder="—" inputmode="numeric"></label>
+        <label class="field"><span>Грудная клетка</span><input type="number" name="chest" placeholder="—" inputmode="numeric"></label>
+        <label class="field"><span>Живот выше пупка +2 см</span><input type="number" name="belly_up" placeholder="—" inputmode="numeric"></label>
+        <label class="field"><span>Живот ниже пупка −2 см</span><input type="number" name="belly_down" placeholder="—" inputmode="numeric"></label>
+        <label class="field"><span>Таз</span><input type="number" name="pelvis" placeholder="—" inputmode="numeric"></label>
+        <label class="field"><span>Бёдра</span><input type="number" name="hips" placeholder="—" inputmode="numeric"></label>
+      </div>
+    </div>
+
+    <!-- ═══════ ЦЕЛЬ ═══════ -->
+    <div class="section-title">Цель</div>
+
+    <div class="q" data-key="Цель">
+      <div class="label">Главная цель сейчас</div>
+      <div class="chips" data-single>
+        <button type="button" class="chip">Похудеть</button>
+        <button type="button" class="chip">Набрать массу</button>
+        <button type="button" class="chip">Тонус / поддержание</button>
+      </div>
+    </div>
+
+    <div class="q" data-key="Желаемый результат">
+      <div class="label">К какому результату хочешь прийти?</div>
+      <div class="hint">целевой вес / форма и к какому сроку или событию</div>
+      <input type="text" name="goal_detail" placeholder="напр. минус 8 кг к сентябрю" autocomplete="off">
+    </div>
+
+    <div class="q" data-key="Что уже пробовал">
+      <div class="label">Что уже пробовал раньше?</div>
+      <div class="hint">диеты, тренировки, что сработало / нет</div>
+      <textarea name="tried" rows="2" placeholder="коротко"></textarea>
+    </div>
+
+    <!-- ═══════ ОБРАЗ ЖИЗНИ ═══════ -->
+    <div class="section-title">Образ жизни</div>
+
+    <div class="q" data-key="Работа">
+      <div class="label">Работа / активность днём</div>
+      <div class="chips" data-single>
+        <button type="button" class="chip">Сидячая</button>
+        <button type="button" class="chip">Стоячая</button>
+        <button type="button" class="chip">Физическая</button>
+      </div>
+    </div>
+
+    <div class="q" data-key="Тренировки">
+      <div class="label">Тренируешься сейчас?</div>
+      <div class="hint">можно выбрать несколько</div>
+      <div class="chips">
+        <button type="button" class="chip">Пока нет</button>
+        <button type="button" class="chip">Силовые</button>
+        <button type="button" class="chip">Кардио</button>
+        <button type="button" class="chip">Дома</button>
+        <button type="button" class="chip">В зале</button>
+      </div>
+    </div>
+
+    <div class="q" data-key="Тренировок в неделю">
+      <div class="label">Сколько раз в неделю?</div>
+      <div class="chips" data-single>
+        <button type="button" class="chip">0</button>
+        <button type="button" class="chip">1</button>
+        <button type="button" class="chip">2</button>
+        <button type="button" class="chip">3</button>
+        <button type="button" class="chip">4</button>
+        <button type="button" class="chip">5+</button>
+      </div>
+    </div>
+
+    <div class="q" data-key="Сон">
+      <div class="label">Сон</div>
+      <div class="chips" data-single>
+        <button type="button" class="chip">До 6 ч</button>
+        <button type="button" class="chip">6–7 ч</button>
+        <button type="button" class="chip">7–8 ч</button>
+        <button type="button" class="chip">8+ ч</button>
+      </div>
+    </div>
+
+    <div class="q" data-key="Стресс">
+      <div class="label">Уровень стресса</div>
+      <div class="chips" data-single>
+        <button type="button" class="chip">Низкий</button>
+        <button type="button" class="chip">Средний</button>
+        <button type="button" class="chip">Высокий</button>
+      </div>
+    </div>
+
+    <!-- ═══════ ЗДОРОВЬЕ И ЕДА ═══════ -->
+    <div class="section-title">Здоровье и питание</div>
+
+    <div class="q" data-key="Здоровье">
+      <div class="label">Особенности здоровья по питанию</div>
+      <div class="hint">можно выбрать несколько + дописать своё</div>
+      <div class="chips">
+        <button type="button" class="chip">Нет</button>
+        <button type="button" class="chip">Проблемы с ЖКТ</button>
+        <button type="button" class="chip">Сахарный диабет</button>
+        <button type="button" class="chip">Аллергия</button>
+        <button type="button" class="chip">Давление</button>
+      </div>
+      <input type="text" name="health_more" placeholder="Своё / подробнее (если есть)" autocomplete="off" style="margin-top:10px">
+    </div>
+
+    <div class="q" data-key="Вода">
+      <div class="label">Сколько воды в день?</div>
+      <div class="chips" data-single>
+        <button type="button" class="chip">Меньше 1 л</button>
+        <button type="button" class="chip">1–1,5 л</button>
+        <button type="button" class="chip">1,5–2 л</button>
+        <button type="button" class="chip">2+ л</button>
+      </div>
+    </div>
+
+    <div class="q" data-key="Добавки">
+      <div class="label">Принимаешь добавки / витамины?</div>
+      <input type="text" name="supps" placeholder="напр. креатин, витамин D, омега" autocomplete="off">
+    </div>
+
+    <div class="q" data-key="Комментарий">
+      <div class="label">Хочешь что-то добавить?</div>
+      <textarea name="comment" rows="2" placeholder="всё, что важно и не спросили выше"></textarea>
+    </div>
+
+    <button type="submit" class="submit" id="submit">Отправить анкету</button>
+  </form>
+
+  <p class="note">Данные уйдут только тренеру. Займёт пару минут.</p>
+</div>
+
+<!-- Экран благодарности -->
+<div class="thanks" id="thanks">
+  <div class="check">✓</div>
+  <h2>Анкета отправлена!</h2>
+  <p>Спасибо 🙌 Я всё получил. Готовлю твой персональный разбор и свяжусь с тобой в ближайшее время.</p>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+  const WORKER_URL = 'https://anketa-proxy.cherepil18.workers.dev/';
+
+  const form = document.getElementById('form');
+  const bar = document.getElementById('bar');
+  const state = {};
+  const questions = Array.from(document.querySelectorAll('.q'));
+
+  // логика чипсов (single / multi)
+  document.querySelectorAll('.chips').forEach(group => {
+    const single = group.hasAttribute('data-single');
+    group.querySelectorAll('.chip').forEach(chip => {
+      chip.addEventListener('click', () => {
+        if (single) {
+          group.querySelectorAll('.chip').forEach(c => c.classList.remove('on'));
+          chip.classList.add('on');
+        } else {
+          chip.classList.toggle('on');
+        }
+        collect();
+      });
+    });
+  });
+
+  form.querySelectorAll('input, textarea').forEach(el => el.addEventListener('input', collect));
+
+  function collect() {
+    questions.forEach(q => {
+      const key = q.dataset.key;
+      const chips = Array.from(q.querySelectorAll('.chip.on')).map(c => c.textContent.replace(' ✓',''));
+      const fields = Array.from(q.querySelectorAll('input, textarea'));
+
+      // спец-случай 1: рост/вес и замеры — именованные поля с подписью
+      if (key === 'Рост и вес') {
+        const h = q.querySelector('[name=height]').value.trim();
+        const w = q.querySelector('[name=weight]').value.trim();
+        const parts = [];
+        if (h) parts.push(`рост ${h} см`);
+        if (w) parts.push(`вес ${w} кг`);
+        state[key] = parts.join(', ');
+        return;
+      }
+      if (key === 'Замеры') {
+        const m = [
+          ['waist', 'талия'],
+          ['chest', 'грудная клетка'],
+          ['belly_up', 'живот выше пупка +2см'],
+          ['belly_down', 'живот ниже пупка −2см'],
+          ['pelvis', 'таз'],
+          ['hips', 'бёдра'],
+        ];
+        const parts = m
+          .map(([name, label]) => {
+            const v = q.querySelector(`[name=${name}]`).value.trim();
+            return v ? `${label} ${v} см` : '';
+          })
+          .filter(Boolean);
+        state[key] = parts.join(', ');
+        return;
+      }
+      // общий случай: чипсы + текстовые поля
+      const extra = fields.map(t => t.value.trim()).filter(Boolean);
+      state[key] = [...chips, ...extra].join(', ');
+    });
+    updateProgress();
+  }
+
+  function buildText() {
+    const lines = Object.entries(state)
+      .filter(([,v]) => v)
+      .map(([k,v]) => `${k}: ${v}`);
+    return lines.length ? '🆕 Новая анкета клиента\n\n' + lines.join('\n') : '';
+  }
+
+  function updateProgress() {
+    const total = questions.length;
+    const filled = Object.values(state).filter(v => v).length;
+    bar.style.width = Math.round(filled/total*100) + '%';
+  }
+
+  function showToast(msg) {
+    const toast = document.getElementById('toast');
+    toast.textContent = msg;
+    toast.classList.add('show');
+    setTimeout(() => toast.classList.remove('show'), 2400);
+  }
+
+  const submitBtn = document.getElementById('submit');
+
+  form.addEventListener('submit', async e => {
+    e.preventDefault();
+    collect();
+
+    // обязательные: имя и контакт
+    if (!state['Имя']) { showToast('Впиши имя 🙏'); return; }
+    if (!state['Связь']) { showToast('Оставь контакт для связи 🙏'); return; }
+
+    let text = buildText();
+    if (text.length > 3400) text = text.slice(0, 3400) + '\n…(обрезано)';
+
+    // контакт клиента идёт как username (в сообщении тренеру → «👤 От: …»)
+    const contact = (state['Связь'] || '').replace(/^@/, '');
+
+    submitBtn.disabled = true;
+    submitBtn.textContent = 'Отправляю…';
+
+    try {
+      const res = await fetch(WORKER_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ user_id: '', username: contact, text }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (res.ok && data.ok) {
+        // показываем экран благодарности
+        document.getElementById('app').style.display = 'none';
+        document.getElementById('thanks').classList.add('show');
+        window.scrollTo(0, 0);
+      } else {
+        throw new Error(data.error || 'send failed');
+      }
+    } catch (err) {
+      submitBtn.disabled = false;
+      submitBtn.textContent = 'Отправить анкету';
+      showToast('Не удалось отправить, попробуй ещё раз');
+    }
+  });
+</script>
+</body>
+</html>
